@@ -7,6 +7,7 @@ PYTHON_BIN="${PYTHON_BIN:-/usr/bin/python3}"
 CONFIG_ROOT="${IR_DEV_CONFIG:-/tmp/input-remapper-dev-config-${SUDO_USER:-$USER}}"
 LOG_ROOT="${IR_DEV_LOGS:-/tmp/input-remapper-dev-logs-${SUDO_USER:-$USER}}"
 SERVICE_BIN="$REPO_ROOT/bin/input-remapper-service"
+PACKAGED_SERVICE_BIN="/usr/sbin/input-remapper-service"
 DATA_DIR="${INPUT_REMAPPER_DATA_DIR:-$REPO_ROOT/data}"
 XDG_CONFIG_HOME="$CONFIG_ROOT"
 PYTHONPATH="$REPO_ROOT"
@@ -23,6 +24,11 @@ stop_repo_service() {
     sudo pkill -f "$SERVICE_BIN" || true
 }
 
+stop_packaged_service() {
+    sudo systemctl stop input-remapper || true
+    sudo pkill -f "$PACKAGED_SERVICE_BIN" || true
+}
+
 start_repo_service() {
     mkdir -p "$XDG_CONFIG_HOME"
     mkdir -p "$LOG_ROOT"
@@ -35,7 +41,7 @@ start_repo_service() {
 start() {
     echo "Switching to repo service..."
     sudo -v
-    sudo systemctl stop input-remapper || true
+    stop_packaged_service
     stop_repo_service
     start_repo_service
     status
@@ -51,6 +57,8 @@ packaged() {
     echo "Switching to packaged service..."
     sudo -v
     stop_repo_service
+    stop_packaged_service
+    sudo systemctl reset-failed input-remapper || true
     sudo systemctl start input-remapper
     status
 }
@@ -65,6 +73,7 @@ status() {
     pgrep -af "$SERVICE_BIN" || true
     echo
     echo "Packaged service:"
+    pgrep -af "$PACKAGED_SERVICE_BIN" || true
     systemctl is-active input-remapper || true
 }
 
