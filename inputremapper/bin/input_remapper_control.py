@@ -44,6 +44,7 @@ class Commands(Enum):
     START = "start"
     STOP = "stop"
     STOP_ALL = "stop-all"
+    GET_TOGGLE_STATE = "get-toggle-state"
     HELLO = "hello"
     QUIT = "quit"
 
@@ -59,6 +60,7 @@ class Options:
     config_dir: str
     preset: str
     device: str
+    name: str
     list_devices: bool
     key_names: str
     debug: bool
@@ -122,6 +124,7 @@ class InputRemapperControlBin:
                     options.device,
                     options.config_dir,
                     options.preset,
+                    options.name,
                 )
             else:
                 logger.error('Unknown command "%s"', options.command)
@@ -153,12 +156,17 @@ class InputRemapperControlBin:
         device: str,
         config_dir: Optional[str],
         preset: str,
+        name: Optional[str] = None,
     ) -> None:
         """Commands that require a running daemon."""
         if self.daemon is None:
             # probably broken tests
             logger.error("Daemon missing")
             sys.exit(5)
+
+        if command == Commands.GET_TOGGLE_STATE.value:
+            self._get_toggle_state(name)
+            return
 
         if config_dir is not None:
             self._load_config(config_dir)
@@ -186,6 +194,13 @@ class InputRemapperControlBin:
     def _hello(self):
         response = self.daemon.hello("hello")
         logger.info('Daemon answered with "%s"', response)
+
+    def _get_toggle_state(self, name: Optional[str]) -> None:
+        if name is None:
+            logger.error("--name missing")
+            sys.exit(7)
+
+        print(int(self.daemon.get_toggle_state(name)))
 
     def _load_config(self, config_dir: str) -> None:
         path = os.path.abspath(
@@ -377,6 +392,14 @@ class InputRemapperControlBin:
             action="store",
             dest="device",
             help="One of the device keys from --list-devices",
+            default=None,
+            metavar="NAME",
+        )
+        parser.add_argument(
+            "--name",
+            action="store",
+            dest="name",
+            help="Name of an exposed toggle state to query.",
             default=None,
             metavar="NAME",
         )

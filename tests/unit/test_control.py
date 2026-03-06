@@ -40,7 +40,16 @@ from tests.lib.tmp import tmp
 
 options = collections.namedtuple(
     "options",
-    ["command", "config_dir", "preset", "device", "list_devices", "key_names", "debug"],
+    [
+        "command",
+        "config_dir",
+        "preset",
+        "device",
+        "name",
+        "list_devices",
+        "key_names",
+        "debug",
+    ],
 )
 
 
@@ -74,6 +83,38 @@ class TestControl(unittest.TestCase):
         self.input_remapper_control = InputRemapperControlBin(
             self.global_config, self.migrations
         )
+
+    def test_get_toggle_state(self):
+        daemon = MagicMock()
+        daemon.get_toggle_state.return_value = True
+        self.input_remapper_control.set_daemon(daemon)
+
+        with patch("builtins.print") as print_:
+            self.input_remapper_control.communicate(
+                command="get-toggle-state",
+                config_dir=None,
+                preset=None,
+                device=None,
+                name="foo",
+            )
+
+        daemon.get_toggle_state.assert_called_once_with("foo")
+        print_.assert_called_once_with(1)
+
+    def test_get_toggle_state_missing_name(self):
+        daemon = MagicMock()
+        self.input_remapper_control.set_daemon(daemon)
+
+        with self.assertRaises(SystemExit) as error:
+            self.input_remapper_control.communicate(
+                command="get-toggle-state",
+                config_dir=None,
+                preset=None,
+                device=None,
+                name=None,
+            )
+
+        self.assertEqual(error.exception.code, 7)
 
     @remove_timeout_from_calls("autoload")
     @remove_timeout_from_calls("autoload_single")

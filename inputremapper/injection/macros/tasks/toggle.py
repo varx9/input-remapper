@@ -54,3 +54,7 @@ class ToggleTask(Task):
             await asyncio.sleep(1 / 1000)
 
         self.trigger_count = 0
+
+    def reset(self) -> None:
+        super().reset()
+        self.trigger_count = 0

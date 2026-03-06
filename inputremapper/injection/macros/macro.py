@@ -35,6 +35,7 @@ if TYPE_CHECKING:
 InjectEventCallback = Callable[[int, int, int], None]
 
 macro_variables = SharedDict()
+macro_toggle_states = SharedDict()
 
 
 class Macro:
@@ -110,6 +111,11 @@ class Macro:
         """The user released the trigger key."""
         for task in self.tasks:
             task.release_trigger()
+
+    def reset(self):
+        """Reset all task runtime state."""
+        for task in self.tasks:
+            task.reset()
 
     async def _keycode_pause(self, _=None):
         """To add a pause between keystrokes.

@@ -44,7 +44,7 @@ from inputremapper.configs.preset import Preset
 from inputremapper.groups import groups
 from inputremapper.injection.global_uinputs import GlobalUInputs
 from inputremapper.injection.injector import Injector, InjectorState
-from inputremapper.injection.macros.macro import macro_variables
+from inputremapper.injection.macros.macro import macro_toggle_states, macro_variables
 from inputremapper.injection.mapping_handlers.mapping_parser import MappingParser
 from inputremapper.logging.logger import logger
 from inputremapper.user import UserUtils
@@ -125,6 +125,8 @@ class DaemonProxy(Protocol):  # pragma: no cover
 
     def set_config_dir(self, config_dir: str) -> None: ...
 
+    def get_toggle_state(self, name: str) -> bool: ...
+
     def autoload(self) -> None: ...
 
     def autoload_single(self, group_key: str) -> None: ...
@@ -165,6 +167,10 @@ class Daemon:
                 </method>
                 <method name='set_config_dir'>
                     <arg type='s' name='config_dir' direction='in'/>
+                </method>
+                <method name='get_toggle_state'>
+                    <arg type='s' name='name' direction='in'/>
+                    <arg type='b' name='response' direction='out'/>
                 </method>
                 <method name='autoload'>
                 </method>
@@ -215,6 +221,7 @@ class Daemon:
 
         # initialize stuff that is needed alongside the daemon process
         macro_variables.start()
+        macro_toggle_states.start()
 
     @classmethod
     def connect(cls, fallback: bool = True) -> Optional[DaemonProxy]:
@@ -321,6 +328,10 @@ class Daemon:
 
         self.injectors[group_key].stop_injecting()
         self.autoload_history.forget(group_key)
+
+    def get_toggle_state(self, name: str) -> bool:
+        """Return the current runtime state of an exposed toggle macro."""
+        return bool(macro_toggle_states.get(name))
 
     def get_state(self, group_key: str) -> InjectorState:
         """Get the injectors state."""

@@ -100,6 +100,7 @@ class MacroHandler(MappingHandler):
 
     def reset(self) -> None:
         self._active = False
+        self._macro.reset()
 
         # To avoid a key hanging forever. Can be pretty annoying, especially if it is
         # a modifier that makes you unable to interact with your system.

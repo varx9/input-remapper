@@ -153,6 +153,14 @@ class Task:
         for macro in self.child_macros:
             macro.release_trigger()
 
+    def reset(self) -> None:
+        """Reset task runtime state and child macros."""
+        self._trigger_release_event.set()
+        self._trigger_press_event.clear()
+
+        for macro in self.child_macros:
+            macro.reset()
+
     def is_holding(self) -> bool:
         """Check if the macro is waiting for a key to be released."""
         return not self._trigger_release_event.is_set()

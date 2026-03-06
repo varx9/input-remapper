@@ -26,7 +26,11 @@ from inputremapper.configs.preset import Preset
 from inputremapper.configs.validation_errors import MacroError
 from inputremapper.injection.context import Context
 from inputremapper.injection.global_uinputs import GlobalUInputs, UInput
-from inputremapper.injection.macros.macro import Macro, macro_variables
+from inputremapper.injection.macros.macro import (
+    Macro,
+    macro_toggle_states,
+    macro_variables,
+)
 from inputremapper.injection.macros.parse import Parser
 from inputremapper.injection.mapping_handlers.mapping_parser import MappingParser
 from tests.lib.fixtures import fixtures
@@ -38,6 +42,7 @@ class MacroTestBase(unittest.IsolatedAsyncioTestCase):
     @classmethod
     def setUpClass(cls):
         macro_variables.start()
+        macro_toggle_states.start()
 
     def setUp(self):
         self.result = []

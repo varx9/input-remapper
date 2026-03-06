@@ -81,7 +81,10 @@ def quick_cleanup(log=True):
     # TODO no:
     # Reminder: before patches are applied in test.py, no inputremapper module
     # may be imported. So tests.lib imports them just-in-time in functions instead.
-    from inputremapper.injection.macros.macro import macro_variables
+    from inputremapper.injection.macros.macro import (
+        macro_toggle_states,
+        macro_variables,
+    )
     from inputremapper.configs.keyboard_layout import keyboard_layout
     from inputremapper.gui.utils import debounce_manager
 
@@ -117,12 +120,21 @@ def quick_cleanup(log=True):
         # the injector once
         raise AssertionError("the SharedDict manager is not running anymore")
 
+    if (
+        macro_toggle_states.process is not None
+        and not macro_toggle_states.process.is_alive()
+    ):
+        raise AssertionError("the toggle SharedDict manager is not running anymore")
+
     if macro_variables.process is not None:
         macro_variables._stop()
+    if macro_toggle_states.process is not None:
+        macro_toggle_states._stop()
 
     join_children()
 
     macro_variables.start()
+    macro_toggle_states.start()
 
     if os.path.exists(tmp):
         shutil.rmtree(tmp)
@@ -148,6 +160,7 @@ def quick_cleanup(log=True):
         assert not pipe.poll()
 
     assert macro_variables.is_alive(1)
+    assert macro_toggle_states.is_alive(1)
 
     if log:
         logger.info("Quick cleanup done")
